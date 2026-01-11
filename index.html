@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashflow Manager Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS akan dimasukkan di sini -->
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>CASHFLOW MANAGER</h1>
+            <p>Kelola keuangan Anda dengan benar dan aman</p>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn active" onclick="switchPage('dashboard')">Dashboard</button>
+            <button class="nav-btn" onclick="switchPage('input')">Input Transaksi</button>
+            <button class="nav-btn" onclick="switchPage('history')">Riwayat</button>
+            <button class="nav-btn" onclick="switchPage('charts')">Grafik</button>
+            <button class="nav-btn" onclick="switchPage('analysis')">Analisis</button>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="dashboard">
+                <div class="card income-card">
+                    <div class="card-header">
+                        <div class="card-icon">↑</div>
+                        <div class="card-title">Total Pemasukan</div>
+                    </div>
+                    <div class="card-value" id="totalIncome">Rp 0</div>
+                </div>
+                <div class="card expense-card">
+                    <div class="card-header">
+                        <div class="card-icon">↓</div>
+                        <div class="card-title">Total Pengeluaran</div>
+                    </div>
+                    <div class="card-value" id="totalExpense">Rp 0</div>
+                </div>
+                <div class="card balance-card">
+                    <div class="card-header">
+                        <div class="card-icon">∑</div>
+                        <div class="card-title">Saldo Bersih</div>
+                    </div>
+                    <div class="card-value" id="balance">Rp 0</div>
+                </div>
+                <div class="card transaction-card">
+                    <div class="card-header">
+                        <div class="card-icon">#</div>
+                        <div class="card-title">Total Transaksi</div>
+                    </div>
+                    <div class="card-value" id="totalTransactions">0</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>Ringkasan Bulan Ini</h2>
+                <canvas id="dashboardChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Input Page -->
+        <div id="input" class="page">
+            <div class="input-section">
+                <h2>Tambah Transaksi</h2>
+                <form id="transactionForm">
+                    <div class="type-selector">
+                        <button type="button" class="type-btn active" data-type="income">
+                            <span>↑</span> Pemasukan
+                        </button>
+                        <button type="button" class="type-btn" data-type="expense">
+                            <span>↓</span> Pengeluaran
+                        </button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select id="category" required>
+                            <option value="">Pilih Kategori</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jumlah (Rp)</label>
+                        <input type="number" id="amount" placeholder="0" min="1" step="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tanggal</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Catatan (Opsional)</label>
+                        <textarea id="notes" placeholder="Tambahkan catatan detail..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">Tambah Transaksi</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div id="history" class="page">
+            <div class="transactions-section">
+                <div class="section-header">
+                    <h2>Riwayat Transaksi</h2>
+                </div>
+
+                <div class="filter-section">
+                    <button class="filter-btn active" data-filter="all">Semua</button>
+                    <button class="filter-btn" data-filter="income">Pemasukan</button>
+                    <button class="filter-btn" data-filter="expense">Pengeluaran</button>
+                    <input type="text" class="search-box" id="searchBox" placeholder="Cari transaksi...">
+                    <button class="export-btn" onclick="exportToCSV()">
+                        <span>↓</span> Export CSV
+                    </button>
+                </div>
+
+                <div class="transaction-list" id="transactionList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">○</div>
+                        <div class="empty-state-text">Belum ada transaksi. Mulai tambahkan transaksi pertama Anda!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Page -->
+        <div id="charts" class="page">
+            <div class="chart-grid">
+                <div class="chart-container">
+                    <h2>Trend Cashflow</h2>
+                    <canvas id="lineChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h2>Kategori Pengeluaran</h2>
+                    <canvas id="expensePieChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container">
+                <h2>Perbandingan Bulanan</h2>
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Analysis Page -->
+        <div id="analysis" class="page">
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <h3>Rata-rata Bulanan</h3>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Pemasukan</span>
+                        <span class="analysis-value" id="avgIncome">Rp 0</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Pengeluaran</span>
+                        <span class="analysis-value" id="avgExpense">Rp 0</span>
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Saldo</span>
+                        <span class="analysis-value" id="avgBalance">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="analysis-card">
+                    <h3>Kategori Terbesar</h3>
+                    <div id="topCategories">
+                        <div class="empty-state-text" style="padding: 20px;">Belum ada data</div>
+                    </div>
+                </div>
+
+                <div class="analysis-card">
+                    <h3>Transaksi Terbesar</h3>
+                    <div id="largestTransactions">
+                        <div class="empty-state-text" style="padding: 20px;">Belum ada data</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Konfirmasi Hapus</h3>
+            </div>
+            <p>Apakah Anda yakin ingin menghapus transaksi ini? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" onclick="closeDeleteModal()">Batal</button>
+                <button class="modal-btn confirm" onclick="confirmDelete()">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript akan dimasukkan di sini -->
+</body>
+</html>
